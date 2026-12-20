@@ -10,7 +10,7 @@ if [ -z ${MAIL_LOG} -o -z ${USER} ]; then
     exit 255
 fi
 
-tmpfile="/tmp/sasl_username_${RANDOM}"
+tmpfile="$(mktemp /tmp/sasl_username.XXXXXX)"
 
 # extract 'client=xxx[__IP__]' lines
 grep "sasl_username=${USER}" ${MAIL_LOG} | awk '{print $7}' | sort | uniq -c | sort -n > ${tmpfile}

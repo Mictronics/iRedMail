@@ -403,10 +403,10 @@ EOF
             fi
 
             ECHO_DEBUG "Add GPG key for SOGo apt repo."
-            wget -q -O /tmp/sogo-nightly "https://keys.openpgp.org/vks/v1/by-fingerprint/74FFC6D72B925A34B5D356BDF8A27B36A6E2EAE9" >/dev/null
-            gpg --dearmor /tmp/sogo-nightly
-            mv /tmp/sogo-nightly.gpg /etc/apt/trusted.gpg.d/
-            rm -f /tmp/sogo-nightly
+            _sogo_key="$(mktemp /tmp/sogo-nightly.XXXXXX)"
+            wget -q -O ${_sogo_key} "https://keys.openpgp.org/vks/v1/by-fingerprint/74FFC6D72B925A34B5D356BDF8A27B36A6E2EAE9" >/dev/null
+            gpg --dearmor --yes -o /etc/apt/trusted.gpg.d/sogo-nightly.gpg ${_sogo_key}
+            rm -f ${_sogo_key}
 
             ECHO_INFO "Resynchronizing the package index files (apt update) ..."
             ${APTGET} update

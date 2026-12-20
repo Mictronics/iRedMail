@@ -54,8 +54,9 @@ password="${FAIL2BAN_DB_PASSWD}"
 EOF
 
     elif [ X"${BACKEND}" == X'PGSQL' ]; then
-        cp -f ${SAMPLE_DIR}/fail2ban/sql/fail2ban.pgsql /tmp/fail2ban.pgsql
-        chmod 0755 /tmp/fail2ban.pgsql
+        _f2b_sql="$(mktemp /tmp/fail2ban.pgsql.XXXXXX)"
+        cp -f ${SAMPLE_DIR}/fail2ban/sql/fail2ban.pgsql ${_f2b_sql}
+        chmod 0644 ${_f2b_sql}  # must be readable by the postgres user
 
         su - ${SYS_USER_PGSQL} -c "psql -d template1" >> ${INSTALL_LOG} <<EOF
 -- Create database
@@ -68,9 +69,9 @@ ALTER DATABASE ${FAIL2BAN_DB_NAME} OWNER TO ${FAIL2BAN_DB_USER};
 EOF
 
         su - ${SYS_USER_PGSQL} -c "psql -U ${FAIL2BAN_DB_USER} -d ${FAIL2BAN_DB_NAME}" >> ${INSTALL_LOG} <<EOF
-\i /tmp/fail2ban.pgsql;
+\i ${_f2b_sql};
 EOF
-        rm -f /tmp/fail2ban.pgsql
+        rm -f ${_f2b_sql}
 
         su - ${SYS_USER_PGSQL} -c "psql -U ${FAIL2BAN_DB_USER} -d ${FAIL2BAN_DB_NAME}" >> ${INSTALL_LOG} 2>&1 <<EOF
 ALTER DATABASE ${FAIL2BAN_DB_NAME} SET bytea_output TO 'escape';
