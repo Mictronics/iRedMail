@@ -394,8 +394,9 @@ generate_ssl_keys()
         -keyout ${SSL_KEY_FILE} &>/dev/null
 
     # Set correct file permission.
-    chmod +r ${SSL_CERT_FILE}
-    chmod +r ${SSL_KEY_FILE}
+    # Private key must stay root-only; services read it as root.
+    chmod 0644 ${SSL_CERT_FILE}
+    chmod 0600 ${SSL_KEY_FILE}
 
     # Fix 'The Logjam Attack'. References:
     #   - https://weakdh.org/
