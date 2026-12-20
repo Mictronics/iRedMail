@@ -426,7 +426,11 @@ EOF
     # Don't append service name 'iredapd' to ${ENABLED_SERVICES} since we don't
     # have RC script ready in this stage.
     if [ X"${DISTRO}" == X'RHEL' ]; then
-        ALL_PKGS="${ALL_PKGS} python3-sqlalchemy python3-setuptools python3-dns python3-six python3-python-multipart"
+        ALL_PKGS="${ALL_PKGS} python3-sqlalchemy python3-setuptools python3-dns python3-six"
+
+        # web.py needs multipart.parse_form_data() from defnull's `multipart`;
+        # the EPEL python3-python-multipart only ships a shim without it.
+        PIP3_MODULES="${PIP3_MODULES} multipart"
 
         if [ X"${BACKEND}" == X'OPENLDAP' ]; then
             ALL_PKGS="${ALL_PKGS} python3-ldap python3-PyMySQL"
