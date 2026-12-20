@@ -27,3 +27,15 @@ Distro differences are handled by `DISTRO`/`DISTRO_VERSION` branches inside the 
 - Version bump: `PROG_VERSION` in `conf/global`, plus a new top entry in `ChangeLog`.
 - Package upgrades (e.g. Roundcube, netdata): update the version in `conf/<component>`, the matching filenames and checksums in `pkgs/pkgs*.sha256`, and the ChangeLog.
 - Security fixes to web server config usually need the same change in every Nginx template (e.g. `roundcube.tmpl` and `roundcube-subdomain.tmpl`) under `samples/nginx/templates/`.
+
+## Open audit items
+
+Found in a Dec 2026 audit and deliberately left unfixed: they can't be tested here or risk breaking installs. The grep-based audit was not exhaustive; Postfix/Dovecot/PHP/systemd templates under `samples/`, the Python tools and `update/` were not reviewed.
+
+- Nginx `Content-Security-Policy` in `samples/nginx/conf-available/headers.conf` allows `'unsafe-inline' 'unsafe-eval'` (probably needed by Roundcube/SOGo; test in a browser before tightening).
+- iRedAdmin and Adminer Nginx templates ship with `allow`/`deny` access control commented out.
+- `RANDOM_STRING` (`conf/global`) returns base64 (`+/=`) on FreeBSD but alphanumeric elsewhere; the value ends up in SQL, `settings.py` and perl substitutions.
+- Passwords are echoed unquoted into `settings.py` (`functions/iredadmin.sh`); a `'` in the value breaks it.
+- `eval` of package-manager commands in `conf/core`, `functions/packages.sh`, `functions/cleanup.sh` (inputs are internal).
+- OpenBSD has no ClamAV socket override in `conf/clamav`, so it falls back to `/tmp/clamd.socket`.
+- Root DB password is briefly visible in `ps` during `mysqladmin password` and the FreeBSD-jail `mysql -e UPDATE` (`functions/mysql.sh`); fixing it means sending the SQL via stdin.
