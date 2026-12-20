@@ -39,3 +39,7 @@ Found in a Dec 2026 audit and deliberately left unfixed: they can't be tested he
 - `eval` of package-manager commands in `conf/core`, `functions/packages.sh`, `functions/cleanup.sh` (inputs are internal).
 - OpenBSD has no ClamAV socket override in `conf/clamav`, so it falls back to `/tmp/clamd.socket`.
 - Root DB password is briefly visible in `ps` during `mysqladmin password` and the FreeBSD-jail `mysql -e UPDATE` (`functions/mysql.sh`); fixing it means sending the SQL via stdin.
+
+## Live-server note
+
+The maintainer's live server runs an older install whose Roundcube is mounted at `/mxchg/` (not `/mail/`) from `/opt/www/roundcubemail`. Its Nginx templates in `/etc/nginx/templates/` are not updated by repo changes. After the Nginx security fix (static.php served via PHP, `composer\..*` deny rule) the live copy was patched by hand and verified (`composer.json`, `composer.lock`, `static.php/composer.json` return 403). Re-check those two spots if the templates there are ever overwritten.
