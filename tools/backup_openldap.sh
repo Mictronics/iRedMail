@@ -132,6 +132,9 @@ else
     export REMOVE_OLD_BACKUP='NO'
 fi
 
+# Never build removal paths from empty/invalid date parts (would delete a whole month/year tree).
+[[ "${shift_year}${shift_month}${shift_day}" =~ ^[0-9]{8}$ ]] || export REMOVE_OLD_BACKUP='NO'
+
 export REMOVED_BACKUP_DIR="${BACKUP_ROOTDIR}/ldap/${shift_year}/${shift_month}"
 export REMOVED_BACKUP_MONTH_DIR="${BACKUP_ROOTDIR}/ldap/${shift_year}/${shift_month}"
 export REMOVED_BACKUP_YEAR_DIR="${BACKUP_ROOTDIR}/ldap/${shift_year}"
@@ -212,7 +215,7 @@ else
     echo "* <<< ERROR >>> Backup not successfully complete." >> ${LOGFILE}
 fi
 
-if [ X"${REMOVE_OLD_BACKUP}" == X'YES' -a -d ${REMOVED_BACKUP_DIR} ]; then
+if [ X"${REMOVE_OLD_BACKUP}" == X'YES' -a -d "${REMOVED_BACKUP_DIR}" ]; then
     echo -e "* Delete old backup under ${REMOVED_BACKUP_DIR}." >> ${LOGFILE}
     echo -e "* Suppose to delete: ${REMOVED_BACKUPS}" >> ${LOGFILE}
     rm -rf ${REMOVED_BACKUPS} >> ${LOGFILE} 2>&1

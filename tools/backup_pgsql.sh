@@ -107,6 +107,9 @@ else
     export REMOVE_OLD_BACKUP='NO'
 fi
 
+# Never build removal paths from empty/invalid date parts (would delete a whole month/year tree).
+[[ "${shift_year}${shift_month}${shift_day}" =~ ^[0-9]{8}$ ]] || export REMOVE_OLD_BACKUP='NO'
+
 export REMOVED_BACKUP_DIR="${BACKUP_ROOTDIR}/pgsql/${shift_year}/${shift_month}/${shift_day}"
 export REMOVED_BACKUP_MONTH_DIR="${BACKUP_ROOTDIR}/pgsql/${shift_year}/${shift_month}"
 export REMOVED_BACKUP_YEAR_DIR="${BACKUP_ROOTDIR}/pgsql/${shift_year}"
@@ -197,9 +200,9 @@ else
     echo -e "\n[ERROR] Backup completed with ERRORS.\n" 1>&2
 fi
 
-if [ X"${REMOVE_OLD_BACKUP}" == X'YES' -a -d ${REMOVED_BACKUP_DIR} ]; then
+if [ X"${REMOVE_OLD_BACKUP}" == X'YES' -a -d "${REMOVED_BACKUP_DIR}" ]; then
     echo -e "* Old backup found. Deleting: ${REMOVED_BACKUP_DIR}." >>${LOGFILE}
-    rm -rf ${REMOVED_BACKUP_DIR} >> ${LOGFILE} 2>&1
+    rm -rf "${REMOVED_BACKUP_DIR}" >> ${LOGFILE} 2>&1
 
     # Try to remove empty directory.
     rmdir ${REMOVED_BACKUP_MONTH_DIR} 2>/dev/null

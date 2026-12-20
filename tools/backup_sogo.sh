@@ -100,6 +100,9 @@ else
     export REMOVE_OLD_BACKUP='NO'
 fi
 
+# Never build removal paths from empty/invalid date parts (would delete a whole month/year tree).
+[[ "${shift_year}${shift_month}${shift_day}" =~ ^[0-9]{8}$ ]] || export REMOVE_OLD_BACKUP='NO'
+
 export REMOVED_BACKUP="${BACKUP_ROOTDIR}/sogo/${shift_year}/${shift_month}/${shift_day}.tar.bz2"
 export REMOVED_BACKUP_MONTH_DIR="${BACKUP_ROOTDIR}/sogo/${shift_year}/${shift_month}"
 export REMOVED_BACKUP_YEAR_DIR="${BACKUP_ROOTDIR}/sogo/${shift_year}"
@@ -132,7 +135,7 @@ if ls ${BACKUP_DIR} | grep -i '[a-z0-9]' &>/dev/null; then
         tar cjf ${base_name}.tar.bz2 ${base_name} && \
         chown root ${base_name}.tar.bz2 && \
         chmod 0400 ${base_name}.tar.bz2 && \
-        rm -rf ${base_name}
+        rm -rf "${base_name}"
 
     compressed_size="$(${CMD_DU} ${base_name}.tar.bz2 | awk '{print $1}')"
     if [ -n "${MYSQL_USER}" ] && [ -f "${MYSQL_DOT_MY_CNF}" ]; then
@@ -141,12 +144,12 @@ if ls ${BACKUP_DIR} | grep -i '[a-z0-9]' &>/dev/null; then
     fi
 else
     echo "* Backup is empty, remove temporary backup directory: ${BACKUP_DIR}."
-    rm -rf ${BACKUP_DIR} &>/dev/null
+    rm -rf "${BACKUP_DIR}" &>/dev/null
 fi
 
-if [ X"${REMOVE_OLD_BACKUP}" == X'YES' -a -f ${REMOVED_BACKUP} ]; then
+if [ X"${REMOVE_OLD_BACKUP}" == X'YES' -a -f "${REMOVED_BACKUP}" ]; then
     echo -e "* Old backup found. Deleting: ${REMOVED_BACKUP}."
-    rm -rf ${REMOVED_BACKUP} &>/dev/null
+    rm -rf "${REMOVED_BACKUP}" &>/dev/null
 
     # Try to remove empty directory.
     rmdir ${REMOVED_BACKUP_MONTH_DIR} 2>/dev/null
