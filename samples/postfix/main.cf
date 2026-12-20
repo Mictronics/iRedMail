@@ -115,7 +115,6 @@ lmtp_tls_mandatory_protocols = !SSLv2 !SSLv3 !TLSv1 !TLSv1.1
 #
 # Fix 'The Logjam Attack'.
 #
-smtpd_tls_dh512_param_file = PH_SSL_DH512_PARAM_FILE
 smtpd_tls_dh1024_param_file = PH_SSL_DH1024_PARAM_FILE
 
 tls_random_source = dev:/dev/urandom
