@@ -88,7 +88,7 @@ EOF
 
     elif [ X"${BACKEND}" == X'PGSQL' ]; then
         cp -f ${IREDADMIN_HTTPD_ROOT_SYMBOL_LINK}/SQL/iredadmin.pgsql ${PGSQL_DATA_DIR}/ >/dev/null
-        chmod 0777 ${PGSQL_DATA_DIR}/iredadmin.pgsql >/dev/null
+        chmod 0644 ${PGSQL_DATA_DIR}/iredadmin.pgsql >/dev/null
         su - ${SYS_USER_PGSQL} -c "psql -d template1" >> ${INSTALL_LOG} 2>&1 <<EOF
 -- Create user
 CREATE USER ${IREDADMIN_DB_USER} WITH ENCRYPTED PASSWORD '${IREDADMIN_DB_PASSWD}' NOSUPERUSER NOCREATEDB NOCREATEROLE;

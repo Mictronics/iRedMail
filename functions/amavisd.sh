@@ -57,7 +57,7 @@ EOF
     elif [ X"${BACKEND}" == X'PGSQL' ]; then
         cp -f ${AMAVISD_DB_PGSQL_TMPL} ${PGSQL_USER_HOMEDIR}/amavisd.sql >> ${INSTALL_LOG} 2>&1
         cp -f ${SAMPLE_DIR}/amavisd/default_spam_policy.sql ${PGSQL_USER_HOMEDIR}/default_spam_policy.sql >> ${INSTALL_LOG} 2>&1
-        chmod 0777 ${PGSQL_USER_HOMEDIR}/amavisd.sql >/dev/null
+        chmod 0644 ${PGSQL_USER_HOMEDIR}/amavisd.sql >/dev/null
 
         su - ${SYS_USER_PGSQL} -c "psql -d template1" >> ${INSTALL_LOG} 2>&1 <<EOF
 -- Create database
