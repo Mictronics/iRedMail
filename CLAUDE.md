@@ -38,6 +38,7 @@ Found in a Dec 2026 audit and deliberately left unfixed: they can't be tested he
 - Passwords are echoed unquoted into `settings.py` (`functions/iredadmin.sh`); a `'` in the value breaks it.
 - `eval` of package-manager commands in `conf/core`, `functions/packages.sh`, `functions/cleanup.sh` (inputs are internal).
 - OpenBSD has no ClamAV socket override in `conf/clamav`, so it falls back to `/tmp/clamd.socket`.
+- iRedAdmin local privilege escalation: uWSGI listens on `127.0.0.1:7791` and the app tree is owned by `iredadmin` while root cron runs scripts from it (`functions/iredadmin.sh`, `conf/iredadmin`). Upstream PR #318 (Unix socket, root-owned tree) was reviewed and deliberately skipped, left to upstream. Open concerns: nothing creates `/var/run/iredadmin`, uid/gid and `chown-socket` need a root-started master, SELinux is not handled. The live server is still exposed.
 - Root DB password is briefly visible in `ps` during `mysqladmin password` and the FreeBSD-jail `mysql -e UPDATE` (`functions/mysql.sh`); fixing it means sending the SQL via stdin.
 
 ## Live-server note
