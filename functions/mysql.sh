@@ -149,7 +149,7 @@ mysql_initialize_db()
             ${_mysql_cmd} -e "show databases" >> ${INSTALL_LOG} 2>&1
             if [ X"$?" == X'0' ]; then
                 ECHO_DEBUG "Setting password for MySQL root user: ${MYSQL_ROOT_USER}."
-                ${_mysqladmin_cmd} -u${MYSQL_ROOT_USER} password ${MYSQL_ROOT_PASSWD} >> ${INSTALL_LOG} 2>&1
+                ${_mysqladmin_cmd} -u${MYSQL_ROOT_USER} password "${MYSQL_ROOT_PASSWD}" >> ${INSTALL_LOG} 2>&1
                 ${_mysql_cmd} -e "FLUSH PRIVILEGES" &>/dev/null
 
                 #if ${_mysql_cmd} -e "DESC mysql.user" | grep '\<authentication_string\>' >> ${INSTALL_LOG} 2>&1; then
@@ -157,7 +157,7 @@ mysql_initialize_db()
                 #fi
 
                 #if ${_mysql_cmd} -e "DESC mysql.user" | grep '\<Password\>' >> ${INSTALL_LOG} 2>&1; then
-                #    ${_mysqladmin_cmd} password ${MYSQL_ROOT_PASSWD} >> ${INSTALL_LOG} 2>&1
+                #    ${_mysqladmin_cmd} password "${MYSQL_ROOT_PASSWD}" >> ${INSTALL_LOG} 2>&1
                 #fi
             else
                 ECHO_DEBUG "MySQL root password is not empty, not reset."
